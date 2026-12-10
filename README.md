@@ -57,7 +57,7 @@ Copia `.env.example` a `.env.local` y completa:
 
 **Las variables `VITE_*` son públicas y quedan en el bundle.** Los cuatro tokens solo seleccionan una variante; no son autenticación, pueden compartirse e inspeccionarse. No guardes claves secretas allí. `RECAPTCHA_SECRET` vive exclusivamente en Script Properties de Google. Ningún token real se versiona.
 
-El formulario cierra a las **00:00 del 10 de diciembre de 2026 en Santiago**. Google lo verifica con su propio reloj, incluso después de adquirir el lock. El countdown cuenta a las 17:30 del 9 de enero de 2027 para las cuatro variantes, sin mostrar ese horario en las invitaciones solo fiesta.
+El formulario permanece habilitado sin fecha de cierre, tanto en la web como en Google Apps Script. El countdown cuenta a las 17:30 del 9 de enero de 2027 para las cuatro variantes, sin mostrar ese horario en las invitaciones solo fiesta.
 
 ## Antes de publicar
 

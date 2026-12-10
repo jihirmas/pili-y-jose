@@ -85,12 +85,12 @@ El código se entrega probado localmente con Google simulado. La prueba real req
 
 Para probar localmente con Google real, usa un proyecto/hoja y claves de prueba separados. Autoriza `localhost` en reCAPTCHA, usa `PARENT_ORIGIN=http://localhost:5173` y abre ese mismo origen. Si el servidor solo escucha `127.0.0.1`, ejecuta `npm run dev -- --host localhost`. No cambies el origen de producción para una prueba local. Los previews no autorizan envíos; usa un token configurado.
 
-## 7. ACK, cierre y diagnóstico
+## 7. ACK y diagnóstico
 
 El POST navega un iframe oculto. HtmlService envuelve la respuesta en su propio iframe de sandbox, de modo que `window.parent` es Google y no React. La respuesta usa `window.top.postMessage` con `PARENT_ORIGIN`; React comprueba que el emisor es el iframe esperado o un descendiente real, que el origen pertenece al sandbox de Apps Script, y que marcador/nonce/estado son correctos. Se configura `XFrameOptionsMode.ALLOWALL`. Consulta [restricciones de HtmlService](https://developers.google.com/apps-script/guides/html/restrictions).
 
 Si hay timeout, revisar `/exec`, acceso anónimo, versión implementada, bloqueo del captcha y coincidencia exacta de `PARENT_ORIGIN`. En **Ejecuciones** de Apps Script aparecen códigos de fallo sin datos personales. Un error de configuración, cuotas de Google o permisos nunca se convierte en éxito.
 
-El cierre real es `2026-12-10T00:00:00-03:00`, incluyendo todo el 9 de diciembre. Se comprueba antes de reCAPTCHA y nuevamente dentro del lock antes de escribir. Para probar un cierre alternativo, usa un proyecto de prueba; restaura siempre la fecha definitiva. Nunca uses el reloj del navegador como autoridad.
+El formulario acepta confirmaciones sin fecha de cierre. Si la implementación actual todavía aplica el cierre anterior, copia el `apps-script/Code.gs` actualizado y publica una nueva versión en la misma implementación, conservando su URL `/exec`. También publica la web actualizada para que muestre el formulario sin límite de fecha.
 
 El lock protege la escritura de este proyecto de Apps Script. No publiques dos proyectos distintos escribiendo simultáneamente en la misma hoja: sus locks no se comparten. No cambies encabezados ni insertes columnas entre las 16 existentes.

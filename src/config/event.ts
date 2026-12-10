@@ -24,7 +24,6 @@ export const event = {
   couple: { person1: 'Pili', person2: 'Jose', displayName: 'Pili & Jose' },
   weddingDate: '2027-01-09',
   ceremonyStart: '2027-01-09T17:30:00-03:00',
-  rsvpDeadline: '2026-12-10T00:00:00-03:00',
   timezone: 'America/Santiago',
   dateLabel: '9 de enero de 2027',
   dateShort: '09 · 01 · 2027',
@@ -204,8 +203,6 @@ export const copy = {
     eyebrow: 'Confirmación',
     title: 'Confirma tu asistencia',
     intro: 'Completa tus datos para confirmar.',
-    deadlineLabel: 'Hasta el',
-    deadlineDate: '9 de diciembre de 2026',
     guestName: 'Nombre y apellido',
     email: 'Email',
     phone: 'Teléfono',
@@ -233,8 +230,6 @@ export const copy = {
       'La confirmación online aún no está disponible. Por favor, vuelve a intentarlo más adelante.',
     preview:
       'Vista previa de desarrollo. Para probar un envío real, configura Google y abre un enlace con token.',
-    closed: 'El período de confirmación online ha finalizado.',
-    closedDetail: 'Si necesitas contactarnos, escríbenos directamente.',
     validation: 'Revisa los campos indicados para continuar.',
     captchaRequired: 'Completa la verificación de seguridad para continuar.',
     success: {

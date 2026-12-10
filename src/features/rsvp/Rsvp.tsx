@@ -5,8 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { copy, dietOptions, event } from '../../config/event'
 import { invitationFlags, type InvitationType } from '../../config/invitations'
 import { isAppsScriptUrl, runtime } from '../../config/runtime'
-import { useNow } from '../../hooks/useNow'
-import { isRsvpClosed } from '../../lib/time'
 import {
   cleanRsvp,
   createRsvpSchema,
@@ -42,12 +40,10 @@ export function Rsvp({
   const [message, setMessage] = useState('')
   const [captcha, setCaptcha] = useState('')
   const [captchaReset, setCaptchaReset] = useState(0)
-  const [serverClosed, setServerClosed] = useState(false)
   const busy = useRef(false)
   const controller = useRef<AbortController | null>(null)
   const successHeading = useRef<HTMLHeadingElement>(null)
   const errorSummary = useRef<HTMLParagraphElement>(null)
-  const closed = isRsvpClosed(useNow()) || serverClosed
   const configured =
     isAppsScriptUrl(runtime.appsScriptUrl) &&
     !!runtime.recaptchaSiteKey &&
@@ -168,12 +164,6 @@ export function Rsvp({
     )
   }
   async function send(values: RsvpValues) {
-    if (isRsvpClosed() || serverClosed) {
-      setServerClosed(true)
-      busy.current = false
-      setState('error')
-      return
-    }
     if (!configured || !captcha) {
       setMessage(configured ? copy.rsvp.captchaRequired : copy.rsvp.unavailable)
       setState('error')
@@ -198,7 +188,6 @@ export function Rsvp({
       const code = error instanceof SubmitError ? error.code : 'SERVER_ERROR'
       setMessage(copy.rsvp.errors[code])
       setState('error')
-      if (code === 'DEADLINE_CLOSED') setServerClosed(true)
       requestAnimationFrame(() => errorSummary.current?.focus())
     } finally {
       busy.current = false
@@ -216,10 +205,6 @@ export function Rsvp({
         <p className="eyebrow">{copy.rsvp.eyebrow}</p>
         <h2 id="rsvp-title">{copy.rsvp.title}</h2>
         <p>{copy.rsvp.intro}</p>
-        <p className="rsvp-deadline">
-          <span>{copy.rsvp.deadlineLabel}</span>
-          <strong>{copy.rsvp.deadlineDate}</strong>
-        </p>
       </div>
       <Reveal className="rsvp-ticket">
         <div className="ticket-header">
@@ -259,11 +244,6 @@ export function Rsvp({
                   <dd>{confirmedGuest.email}</dd>
                 </div>
               </dl>
-            </div>
-          ) : closed ? (
-            <div className="rsvp-notice" role="status">
-              <h3>{copy.rsvp.closed}</h3>
-              <p>{copy.rsvp.closedDetail}</p>
             </div>
           ) : (
             <form

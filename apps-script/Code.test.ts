@@ -247,19 +247,24 @@ describe('Apps Script validation and persistence', () => {
     expect(h.written).toHaveLength(2)
     expect(h.release).toHaveBeenCalledTimes(2)
   })
-  it('rejects after deadline before external services', () => {
-    vi.setSystemTime(new Date('2026-12-10T00:00:00-03:00'))
+  it.each([
+    '2026-12-10T00:00:00-03:00',
+    '2027-01-10T12:00:00-03:00',
+    '2030-12-10T12:00:00-03:00',
+  ])('accepts submissions without a deadline on %s', (date) => {
+    vi.setSystemTime(new Date(date))
     const h = harness()
-    expect(h.post(base)).toContain('DEADLINE_CLOSED')
-    expect(h.written).toHaveLength(0)
-    expect(h.fetch).not.toHaveBeenCalled()
+    expect(h.post(base)).toContain('RSVP_CREATED')
+    expect(h.written).toHaveLength(1)
+    expect(h.fetch).toHaveBeenCalledOnce()
   })
-  it('rechecks deadline after lock acquisition', () => {
+  it('accepts a request that crosses the former deadline while waiting for the lock', () => {
+    vi.setSystemTime(new Date('2026-12-09T23:59:59-03:00'))
     const h = harness({
       afterLock: () => vi.setSystemTime(new Date('2026-12-10T00:00:00-03:00')),
     })
-    expect(h.post(base)).toContain('DEADLINE_CLOSED')
-    expect(h.written).toHaveLength(0)
+    expect(h.post(base)).toContain('RSVP_CREATED')
+    expect(h.written).toHaveLength(1)
     expect(h.release).toHaveBeenCalledOnce()
   })
   it('does not write if lock is unavailable', () => {

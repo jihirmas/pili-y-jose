@@ -1,6 +1,5 @@
 /* Pili & Jose — deploy as an anonymous Web App, executing as its owner.
  * Keep these event constants aligned with src/config/event.ts. */
-var RSVP_DEADLINE = '2026-12-10T00:00:00-03:00';
 var TIMEZONE = 'America/Santiago';
 var HEADERS = [
   'submitted_at',
@@ -30,9 +29,6 @@ var DIETS = ['none', 'vegetarian', 'vegan', 'celiac', 'allergy', 'other'];
 
 function fail_(code) {
   throw new Error(code);
-}
-function closed_() {
-  return Date.now() >= Date.parse(RSVP_DEADLINE);
 }
 function normalizePhone_(value) {
   var digits = String(value).replace(/^'/, '').replace(/\D/g, '');
@@ -166,11 +162,8 @@ function save_(data, properties) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) fail_('SERVER_ERROR');
   try {
-    if (closed_()) fail_('DEADLINE_CLOSED');
     var sheet = sheet_(properties);
     var lastRow = sheet.getLastRow();
-    // A request queued before midnight must not write after the deadline.
-    if (closed_()) fail_('DEADLINE_CLOSED');
     var row = [
       new Date(),
       Utilities.getUuid(),
@@ -257,7 +250,6 @@ function doPost(e) {
     nonce = data.nonce;
     origin_(properties);
     var type = invitation_(data.inviteToken, properties);
-    if (closed_()) fail_('DEADLINE_CLOSED');
     var validated = validate_(data, type);
     captcha_(data.recaptchaToken, properties);
     save_(validated, properties);
@@ -267,7 +259,6 @@ function doPost(e) {
       'INVALID_INVITE',
       'VALIDATION_ERROR',
       'CAPTCHA_FAILED',
-      'DEADLINE_CLOSED',
     ];
     code =
       expected.indexOf(error.message) >= 0 ? error.message : 'SERVER_ERROR';

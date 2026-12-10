@@ -25,4 +25,4 @@ El mapa general puede incluir la iglesia. Para invitaciones solo fiesta se requi
 
 Colocar fotos propias optimizadas WebP/AVIF en `public/images/` (las rutas se construyen con `import.meta.env.BASE_URL` para funcionar en Pages). Al reemplazar una imagen, usa un nombre nuevo para evitar versiones anteriores en caché. Las fotografías se cargan de manera diferida. Las fuentes y colores se cambian en `src/styles/fonts.css` y las variables de `src/styles/global.css`.
 
-Los textos importantes están en `event` y `copy`. El cierre y timezone del servidor se editan al inicio de `apps-script/Code.gs`; si cambia la fecha, actualizar ambos archivos y volver a desplegar Apps Script. Los metadatos generales están en `index.html`; la utilidad de Vite inserta la imagen final durante el build.
+Los textos importantes están en `event` y `copy`. El formulario no tiene fecha de cierre. El timezone del servidor se edita al inicio de `apps-script/Code.gs`; cualquier cambio de ese código requiere publicar una nueva versión de Apps Script. Los metadatos generales están en `index.html`; la utilidad de Vite inserta la imagen final durante el build.

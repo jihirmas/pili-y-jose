@@ -98,16 +98,23 @@ describe('rendering all invitation variants', () => {
     })
     expect(screen.queryByLabelText('Cuéntanos cuál *')).not.toBeInTheDocument()
   })
-  it('closes the form on the deadline', () => {
+  it.each([
+    '2026-12-10T00:00:00-03:00',
+    '2027-01-10T12:00:00-03:00',
+    '2030-12-10T12:00:00-03:00',
+  ])('keeps the form available without a deadline on %s', (date) => {
     vi.spyOn(Date, 'now').mockReturnValue(
-      Date.parse('2026-12-10T00:00:00-03:00'),
+      Date.parse(date),
     )
     render(<Rsvp type="party_single" inviteToken="" />)
     expect(
-      screen.getByText('El período de confirmación online ha finalizado.'),
-    ).toBeInTheDocument()
+      screen.queryByText('El período de confirmación online ha finalizado.'),
+    ).not.toBeInTheDocument()
     expect(
-      screen.queryByLabelText('Nombre y apellido *'),
+      screen.getByLabelText('Nombre y apellido *'),
+    ).toBeEnabled()
+    expect(
+      screen.queryByText('9 de diciembre de 2026'),
     ).not.toBeInTheDocument()
   })
 })

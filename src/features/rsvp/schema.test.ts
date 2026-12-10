@@ -5,7 +5,7 @@ import {
   guestCount,
   normalizePhone,
 } from './schema'
-import { countdown, isRsvpClosed } from '../../lib/time'
+import { countdown } from '../../lib/time'
 import { event } from '../../config/event'
 import { invitationTypes } from '../../config/invitations'
 const base = {
@@ -128,10 +128,6 @@ describe('RSVP rules', () => {
   })
 })
 describe('event clock', () => {
-  it('closes at midnight Santiago, not at the start of December 9', () => {
-    expect(isRsvpClosed(Date.parse('2026-12-09T23:59:59-03:00'))).toBe(false)
-    expect(isRsvpClosed(Date.parse('2026-12-10T00:00:00-03:00'))).toBe(true)
-  })
   it('counts to the specified instant and clamps at zero', () => {
     expect(
       countdown(

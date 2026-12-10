@@ -111,6 +111,7 @@ describe('submission UI', () => {
     'TIMEOUT',
     'CAPTCHA_FAILED',
     'SERVER_ERROR',
+    'DEADLINE_CLOSED',
   ] as const)('preserves data after %s without false success', async (code) => {
     vi.mocked(submitRsvp).mockRejectedValue(new SubmitError(code))
     render(<Rsvp type="party_single" inviteToken="test" />)
@@ -131,16 +132,23 @@ describe('submission UI', () => {
       screen.getByRole('button', { name: /Confirmar asistencia/ }),
     ).toBeEnabled()
   })
-  it('honors server deadline even with an earlier browser clock', async () => {
-    vi.mocked(submitRsvp).mockRejectedValue(new SubmitError('DEADLINE_CLOSED'))
+  it.each([
+    '2026-12-10T00:00:00-03:00',
+    '2030-12-10T12:00:00-03:00',
+  ])('submits successfully after the former deadline on %s', async (date) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(date))
+    vi.mocked(submitRsvp).mockResolvedValue({
+      source: 'pili-jose-rsvp',
+      nonce: 'test',
+      success: true,
+      code: 'RSVP_CREATED',
+    })
     render(<Rsvp type="party_single" inviteToken="test" />)
     fill()
     fireEvent.click(
       screen.getByRole('button', { name: /Confirmar asistencia/ }),
     )
-    await screen.findByText('El período de confirmación online ha finalizado.')
-    expect(
-      screen.queryByLabelText('Nombre y apellido *'),
-    ).not.toBeInTheDocument()
+    await screen.findByText('¡Confirmación recibida!')
+    expect(submitRsvp).toHaveBeenCalledOnce()
   })
 })
