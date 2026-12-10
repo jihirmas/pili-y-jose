@@ -51,10 +51,12 @@ El proyecto actual acepta un único `PARENT_ORIGIN`. Al cambiarlo de localhost a
 ## 4. Publicar y verificar
 
 1. En **Actions**, abre **Deploy wedding site to GitHub Pages → Run workflow → main**. También se ejecuta al hacer push a `main`.
-2. El workflow instala dependencias, ejecuta lint y tests, valida configuración, compila con la ruta de Pages y publica `dist/` usando las acciones oficiales. La ejecución muestra la URL publicada en el environment `production`.
+2. El trabajo `build` instala dependencias, ejecuta lint y tests, valida configuración, compila con la ruta de Pages y sube `dist/` como artefacto `github-pages`. Cuando termina, el trabajo `deploy` publica ese artefacto usando las acciones oficiales. Ambos usan el environment `production` para conservar el acceso a las variables; la publicación muestra allí la URL del sitio.
 3. Abre `https://jihirmas.github.io/pili-y-jose/?i=TU_TOKEN`. Sin token verás la pantalla de enlace inválido: es el comportamiento previsto.
 4. Comprueba fotos, ambos mapas, estilos y navegación. Prueba los cuatro enlaces de [INVITATION_LINKS.md](INVITATION_LINKS.md).
 5. Envía una confirmación con captcha desde Pages y verifica la fila en Sheets; vuelve a enviarla con los mismos datos para comprobar que se crea una segunda fila.
+
+Si la publicación falla con `No artifacts named "github-pages" were found`, revisa que `build` haya terminado correctamente. La subida y la publicación se ejecutan en trabajos separados para reducir el fallo intermitente de visibilidad de artefactos de GitHub. Con este flujo puedes usar **Re-run failed jobs** para repetir solo `deploy`, conservando el artefacto de `build` durante su retención de un día. Si ya venció, inicia una ejecución nueva con **Run workflow**. Para una ejecución anterior que todavía usaba un único trabajo, inicia una ejecución nueva para evitar subir artefactos duplicados al reintentar.
 
 Para verificar localmente el build con la ruta del repositorio:
 
